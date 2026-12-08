@@ -1,0 +1,16 @@
+import { initializeApp } from "firebase/app";
+import { getFirestore } from "firebase/firestore";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAAJmfSbbqw4G817VufwQVeTEi3gV8JHoM",
+  authDomain: "suzairapp.firebaseapp.com",
+  projectId: "suzairapp",
+  storageBucket: "suzairapp.firebasestorage.app",
+  messagingSenderId: "21917484742",
+  appId: "1:21917484742:web:4d3f41b0c5cf235653f9c7",
+  measurementId: "G-9EYJDFYM9X",
+};
+
+const app = initializeApp(firebaseConfig);
+
+export const db = getFirestore(app);
