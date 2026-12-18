@@ -26,6 +26,7 @@ export const storage = {
 /** Resolve a stored image path to a public URL in this app. */
 export function resolveImage(src) {
   if (!src) return "";
+  // Handle Firebase Storage URLs, data URLs, blob URLs, and local paths
   if (/^(data:|https?:|blob:)/i.test(src) || src.startsWith("../") || src.startsWith("/")) {
     return src;
   }

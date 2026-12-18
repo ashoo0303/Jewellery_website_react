@@ -16,7 +16,7 @@ const SORT_OPTIONS = [
 ];
 
 function adminToShopItem(item) {
-  const image = resolveImage(item.image);
+  const image = resolveImage(item.image || item.imageUrl);
   return {
     id: String(item.id),
     title: item.name || "Store product",
@@ -26,9 +26,9 @@ function adminToShopItem(item) {
     metal: item.metal || "",
     vendor: "Aurelia",
     description: String(
-      item.notes || `${item.metal || "Jewellery"} · from our store inventory`,
+      item.notes || item.description || `${item.metal || "Jewellery"} · from our store inventory`,
     ),
-    available: Number(item.stock) > 0,
+    available: item.stock != null ? Number(item.stock) > 0 : true,
     stock: Number(item.stock) || 0,
     fromAdmin: true,
     createdAt: Number(item.createdAt) || 0,

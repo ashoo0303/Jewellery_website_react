@@ -209,6 +209,7 @@ export default function Admin() {
       price: Number(form.price),
       stock: Number(form.stock),
       notes: form.notes.trim(),
+      description: form.notes.trim(),
       image,
     };
 
@@ -231,16 +232,17 @@ export default function Admin() {
     setForm({
       name: record.name,
       category: record.category,
-      metal: record.metal,
+      metal: record.metal || "",
       price: record.price,
       stock: Number.isFinite(Number(record.stock)) ? record.stock : 0,
-      notes: record.notes || "",
+      notes: record.notes || record.description || "",
     });
     if (fileInputRef.current) fileInputRef.current.value = "";
-    setImageUrl(
-      record.image && /^(https?:)/i.test(record.image) ? record.image : "",
-    );
-    setPendingImage(record.image || "");
+    const imageUrlValue = (record.image || record.imageUrl) && /^(https?:)/i.test(record.image || record.imageUrl)
+      ? (record.image || record.imageUrl)
+      : "";
+    setImageUrl(imageUrlValue);
+    setPendingImage(record.image || record.imageUrl || "");
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
