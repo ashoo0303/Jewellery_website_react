@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Icon } from "./Icons";
 import { useCart } from "../context/CartContext";
@@ -18,42 +18,7 @@ export default function SiteHeader() {
   const location = useLocation();
   const navigate = useNavigate();
   const { count, openDrawer } = useCart();
-  const headerRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [headerClass, setHeaderClass] = useState("");
-
-  const onDarkPage = location.pathname === "/";
-
-  useEffect(() => {
-    const header = headerRef.current;
-    if (!header) return;
-
-    const measure = () => {
-      const hero = document.querySelector("#main > section");
-      const darkLimit =
-        onDarkPage && hero
-          ? hero.offsetTop + hero.offsetHeight - header.offsetHeight
-          : 8;
-      return darkLimit;
-    };
-
-    const onScroll = () => {
-      const y = window.scrollY;
-      const solid = y > measure();
-      const classes = [];
-      if (solid) classes.push("is-scrolled");
-      if (!solid && onDarkPage) classes.push("is-on-dark");
-      setHeaderClass(classes.join(" "));
-    };
-
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [location.pathname, onDarkPage]);
 
   // Close mobile menu on navigation, Escape, or desktop breakpoint.
   useEffect(() => {
@@ -102,8 +67,7 @@ export default function SiteHeader() {
 
       <header
         id="site-header"
-        ref={headerRef}
-        className={`site-header sticky top-0 z-50 border-b border-transparent transition-[background-color,border-color,box-shadow] duration-300 ${headerClass}`}
+        className="site-header sticky top-0 z-50 border-b border-ink-100 bg-ivory/90 backdrop-blur-md shadow-soft"
       >
         <nav
           className="container-x flex h-16 items-center justify-between gap-3 lg:h-[4.5rem]"
@@ -119,11 +83,11 @@ export default function SiteHeader() {
               <Icon name="gem" className="size-5" />
             </span>
             <span className="hidden font-serif text-xl font-semibold tracking-wide text-ink-900 sm:block">
-              Aurelia<span className="text-gold-500"> Jewels</span>
+              Aurelia
             </span>
           </NavLink>
 
-          <ul className="hidden items-center gap-7 lg:flex" aria-label="Main">
+          <ul className="hidden flex-1 items-center justify-center gap-7 lg:flex" aria-label="Main">
             {NAV_ITEMS.map((item) => (
               <li key={item.to}>
                 <NavLink
@@ -139,7 +103,7 @@ export default function SiteHeader() {
             ))}
           </ul>
 
-          <div className="ml-auto flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               className={`${iconBtn} hidden sm:grid`}

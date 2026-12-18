@@ -24,7 +24,7 @@ function adminToShopItem(item) {
     pricePkr: Number(item.price) || 0,
     category: item.category || "Jewellery",
     metal: item.metal || "",
-    vendor: "Aurelia Admin",
+    vendor: "Aurelia",
     description: String(
       item.notes || `${item.metal || "Jewellery"} · from our store inventory`,
     ),
@@ -59,19 +59,15 @@ function ShopCard({ product }) {
             No image
           </div>
         )}
-        <span
-          className={`absolute left-3 top-3 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider ${
-            product.fromAdmin
-              ? "bg-ink-900 text-white"
-              : "bg-white/95 text-ink-700"
-          }`}
-        >
-          {product.fromAdmin
-            ? product.available
-              ? "Admin"
-              : "Sold out"
-            : product.category || "Jewellery"}
-        </span>
+        {product.available ? (
+          <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-ink-700">
+            {product.category || "Jewellery"}
+          </span>
+        ) : (
+          <span className="absolute left-3 top-3 rounded-full bg-ink-900 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white">
+            Sold out
+          </span>
+        )}
         <button
           type="button"
           className={`wishlist-btn absolute right-3 top-3 grid size-10 place-items-center rounded-full bg-white/90 shadow-sm transition hover:text-red-500 ${
