@@ -3,12 +3,28 @@ import { Link } from "react-router-dom";
 import { Icon } from "../components/Icons";
 import { useProducts } from "../context/ProductsContext";
 import { useToast } from "../context/ToastContext";
-import {
-  CATEGORIES,
-  MAX_IMAGE_BYTES,
-  METALS,
-} from "../lib/products";
-import { formatPrice, resolveImage } from "../lib/utils";
+
+const CATEGORIES = ["rings", "necklaces", "earrings", "bracelets", "sets"];
+const METALS = [
+  "22K gold",
+  "18K gold",
+  "14K gold",
+  "white gold",
+  "rose gold",
+  "pearl",
+  "diamond",
+];
+const MAX_IMAGE_BYTES = 800 * 1024;
+
+const formatPrice = (amount) => `Rs. ${Number(amount).toLocaleString("en-US")}`;
+
+function resolveImage(src) {
+  if (!src) return "";
+  if (/^(data:|https?:|blob:)/i.test(src) || src.startsWith("../") || src.startsWith("/")) {
+    return src;
+  }
+  return src.replace(/^assets\/images\//, "/images/");
+}
 
 const EMPTY_FORM = {
   name: "",
@@ -341,7 +357,7 @@ export default function Admin() {
 
       <section className="section bg-sand" aria-labelledby="admin-form-heading">
         <div className="container-x grid gap-10 lg:grid-cols-5">
-          <div className="reveal card p-6 sm:p-10 lg:col-span-2">
+          <div className="card p-6 sm:p-10 lg:col-span-2">
             <p className="eyebrow">Product form</p>
             <h2 id="admin-form-heading" className="mt-2 text-3xl">
               <span ref={formRef} id="admin-form-title">
@@ -535,7 +551,7 @@ export default function Admin() {
           </div>
 
           <div className="lg:col-span-3">
-            <div className="reveal">
+            <div>
               <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <p className="eyebrow">Inventory</p>

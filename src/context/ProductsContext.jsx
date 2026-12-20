@@ -14,14 +14,100 @@ import {
   onSnapshot,
   writeBatch,
 } from "firebase/firestore";
-import { db } from "../lib/firebase";
-import {
-  SEED_PRODUCTS,
-  loadProducts,
-  saveProducts,
-  withDefaults,
-} from "../lib/products";
+import { db } from "../firebase";
 import { useToast } from "./ToastContext";
+
+const SEED_PRODUCTS = [
+  {
+    name: "Aurora Solitaire Ring",
+    category: "rings",
+    metal: "white gold",
+    price: 148000,
+    stock: 4,
+    notes: "Certified diamond, bridal favourite",
+    image: "/images/ring-teal.jpg",
+    createdAt: Date.now(),
+  },
+  {
+    name: "Perle Drop Earrings",
+    category: "earrings",
+    metal: "pearl",
+    price: 38000,
+    stock: 8,
+    notes: "Freshwater pearls with gold posts",
+    image: "/images/earrings-white-box.jpg",
+    createdAt: Date.now(),
+  },
+  {
+    name: "Blush Clover Set",
+    category: "sets",
+    metal: "18K gold",
+    price: 124000,
+    stock: 3,
+    notes: "Necklace, earrings and ring set",
+    image: "/images/jewelry-set-green.jpg",
+    createdAt: Date.now(),
+  },
+];
+
+const CATEGORY_IMAGES = {
+  rings: "/images/ring-teal.jpg",
+  earrings: "/images/earrings-white-box.jpg",
+  sets: "/images/jewelry-set-green.jpg",
+  necklaces: "/images/necklace-pastel.jpg",
+  bracelets: "/images/bracelet-white.jpg",
+};
+
+const PRODUCTS_KEY = "aurelia.products.v1";
+
+function readRaw(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+const seedByName = Object.fromEntries(
+  SEED_PRODUCTS.map((item) => [item.name.toLowerCase(), item]),
+);
+
+function withDefaults(list) {
+  return list.map((item) => {
+    const fallback = seedByName[String(item.name || "").toLowerCase()];
+    return {
+      ...item,
+      stock: Number.isFinite(Number(item.stock))
+        ? Number(item.stock)
+        : fallback?.stock ?? 5,
+      image:
+        item.image ||
+        fallback?.image ||
+        CATEGORY_IMAGES[item.category] ||
+        "",
+    };
+  });
+}
+
+function loadProducts() {
+  const current = readRaw(PRODUCTS_KEY);
+  if (current) return withDefaults(current);
+  const seeded = SEED_PRODUCTS.map((item) => ({ ...item, id: crypto.randomUUID() }));
+  localStorage.setItem(PRODUCTS_KEY, JSON.stringify(seeded));
+  return seeded;
+}
+
+function saveProducts(records) {
+  try {
+    localStorage.setItem(PRODUCTS_KEY, JSON.stringify(records));
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 const ProductsContext = createContext(null);
 const productsCol = collection(db, "products");
